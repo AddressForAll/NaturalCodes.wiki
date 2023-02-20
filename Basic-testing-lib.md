@@ -10,17 +10,23 @@ CREATE FUNCTION natcod.hb_to_varbit(x bigint) RETURNS varbit as $f$  -- hb_decod
   SELECT substring( x_bin from 1+position(B'1' in x_bin) )
   FROM (select x::bit(64)) t(x_bin)
 $f$ LANGUAGE SQL IMMUTABLE;
+COMMENT ON FUNCTION natcod.hb_to_varbit
+  IS 'Converts Bigint, representing hidden-bit (hb) Natural Code, into varbit.'
+;
 
 CREATE FUNCTION natcod.varbit_to_hb(x varbit) RETURNS bigint as $f$  -- hb_encode
   SELECT overlay( 0::bigint::bit(64) PLACING ('b1' || x) FROM 64-length(x) )::bigint
 $f$ LANGUAGE SQL IMMUTABLE;
+COMMENT ON FUNCTION natcod.varbit_to_hb
+  IS 'Converts varbit into a Bigint representing hidden-bit (hb) Natural Code.'
+;
 
 CREATE FUNCTION natcod.strbit_to_varbit(b text, p_len int DEFAULT null) RETURNS varbit AS $f$
    SELECT CASE WHEN p_len>0 THEN  lpad(b, p_len, '0')::varbit ELSE  b::varbit  END
 $f$  LANGUAGE SQL IMMUTABLE;
 
 CREATE FUNCTION natcod.bitlen_of(x bigint) RETURNS int as $f$
-  SELECT 64-position(B'1' in x::bit(64))
+  SELECT 64-position(B'1' in x::bit(64))  -- or floor(log(2.0,hb::numeric))
 $f$ LANGUAGE SQL IMMUTABLE;
 
 -- -- GENERATE SERIES:
@@ -72,4 +78,14 @@ SELECT natcod.hb_to_varbit(hb) AS bitstring,
        hb::bit(64) AS hb_bin
 FROM natcod.generate_hb_series(12) t(hb) order by 1
 ;
+```
+
+## Benchmarks and decisions
+
+Not use the `log(2,numeric)` function, the `position()` function is \~25 times faster.
+```sql
+EXPLAIN ANALYSE SELECT 64-position(B'1' in i::bit(64))  as len FROM generate_series(1::bigint,100000::bigint,10) s(i)
+; -- Execution Time: 7.550 ms
+EXPLAIN ANALYSE SELECT floor(log(2.0,i::numeric)) as len FROM generate_series(1::bigint,100000::bigint,10) s(i)
+; -- Execution Time: 187.747 ms
 ```
