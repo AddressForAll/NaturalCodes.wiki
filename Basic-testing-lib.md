@@ -54,15 +54,16 @@ END;
 $f$ LANGUAGE PLpgSQL IMMUTABLE;
 ```
 
+
 ## Some Tests
 See also the  [old tests](https://github.com/ppKrauss/SizedBigInt/wiki/SQL-tests).
 
 ```sql
 -- Lists Natural Codes by bitstring-order and numeric-order:
-SELECT natcod.hb_to_varbit(hb) AS bitstring, hb, hb::bit(64) AS hb_bin
+SELECT natcod.hbig_to_vbit(hb) AS bitstring, hb, hb::bit(64) AS hb_bin
 FROM natcod.generate_hb_series(5) t(hb) order by 1
 ;
-SELECT natcod.hb_to_varbit(hb) AS bitstring, hb, hb::bit(64) AS hb_bin
+SELECT natcod.hbig_to_vbit(hb) AS bitstring, hb, hb::bit(64) AS hb_bin
 FROM natcod.generate_hb_series(5) t(hb) order by 2
 ;
 -- Lists Natural Codes enconded into "Bigint with Hidden Bit" (the "hb" format)
@@ -73,8 +74,8 @@ SELECT floor(log(2.0,hb::numeric)) as hb_len_bylog, natcod.bitlen_of(hb) as hb_l
 FROM natcod.generate_hb_series(5) t(hb)
 ;
 -- Lists Natural Codes by bitstring-order, using bigger list:
-SELECT natcod.hb_to_varbit(hb) AS bitstring,
-       hb, hb=natcod.varbit_to_hb(natcod.hb_to_varbit(hb)) AS is_true,
+SELECT natcod.hbig_to_vbit(hb) AS bitstring,
+       hb, hb=natcod.varbit_to_hb(natcod.hbig_to_vbit(hb)) AS is_true,
        hb::bit(64) AS hb_bin
 FROM natcod.generate_hb_series(12) t(hb) order by 1
 ;
@@ -93,7 +94,7 @@ EXPLAIN ANALYSE SELECT floor(log(2.0,i::numeric)) as len FROM generate_series(1:
 For "hb encode", prefered `overlay()` function, instead to rotate, but not significative gain.
 ```sql
 CREATE TABLE natcod.tmp_bench1 AS
-  SELECT hb, natcod.hb_to_varbit(hb) AS bitstring FROM natcod.generate_hb_series(12) t(hb) order by 1
+  SELECT hb, natcod.hbig_to_vbit(hb) AS bitstring FROM natcod.generate_hb_series(12) t(hb) order by 1
 ;
 
 EXPLAIN ANALYSE SELECT (  (b'0'::bit(64) || bitstring) << length(bitstring)   )::bit(64)::bigint  FROM natcod.tmp_bench1
