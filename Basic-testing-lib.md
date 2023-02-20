@@ -68,3 +68,6 @@ select * from (
 
 DROP  TABLE natcod.tmp_bench1;
 ```
+
+As decisões sobre ordem demandam também avaliação da ordem numérica. Se o atual alfabeto adere à ordem numérica então pode ser satisfatório.
+Ideal todavia é a vbit_order. Um novo alfabeto pode garantir uma visualização de ordem mais natural, tal como ocorre com a base 4h.
