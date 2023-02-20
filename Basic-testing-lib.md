@@ -1,4 +1,5 @@
-## Lib
+## The Lib
+
 ```sql
 DROP SCHEMA natcod CASCADE;
 CREATE SCHEMA natcod;
@@ -39,7 +40,7 @@ CREATE FUNCTION natcod.hb_to_varbit(x bigint) RETURNS varbit as $f$
 $f$ LANGUAGE SQL IMMUTABLE;
 ```
 
-## Tests
+## Some Tests
 
 ```sql
 -- Lists Natural Codes by bitstring-order and numeric-order:
