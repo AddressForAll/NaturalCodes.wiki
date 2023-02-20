@@ -44,16 +44,21 @@ $f$ LANGUAGE SQL IMMUTABLE;
 
 ```sql
 -- Lists Natural Codes by bitstring-order and numeric-order:
-SELECT natcod.hb_to_varbit(hb) AS bitstring, hb, hb::bit(64) AS hb_bin FROM natcod.generate_hb_series(5) t(hb) order by 1;
-SELECT natcod.hb_to_varbit(hb) AS bitstring, hb, hb::bit(64) AS hb_bin FROM natcod.generate_hb_series(5) t(hb) order by 2;
-
+SELECT natcod.hb_to_varbit(hb) AS bitstring, hb, hb::bit(64) AS hb_bin
+FROM natcod.generate_hb_series(5) t(hb) order by 1
+;
+SELECT natcod.hb_to_varbit(hb) AS bitstring, hb, hb::bit(64) AS hb_bin
+FROM natcod.generate_hb_series(5) t(hb) order by 2
+;
 -- Lists Natural Codes enconded into "Bigint with Hidden Bit" (the "hb" format)
-SELECT hb::bit(64) as hb_bin, hb FROM natcod.generate_hb_series(5) t(hb);
-
+SELECT hb::bit(64) as hb_bin, hb FROM natcod.generate_hb_series(5) t(hb)
+;
 -- Same list, but testing logarithm and bitposition inference for bit-length
 SELECT floor(log(2.0,hb::numeric)) as hb_len_bylog, natcod.bitlen_of(hb) as hb_len,  hb::bit(64) as hb_bin
-FROM natcod.generate_hb_series(5) t(hb);
-
+FROM natcod.generate_hb_series(5) t(hb)
+;
 -- Lists Natural Codes by bitstring-order, using bigger list:
-SELECT natcod.hb_to_varbit(hb) AS bitstring, hb, hb::bit(64) AS hb_bin FROM natcod.generate_hb_series(12) t(hb) order by 1;
+SELECT natcod.hb_to_varbit(hb) AS bitstring, hb, hb::bit(64) AS hb_bin
+FROM natcod.generate_hb_series(12) t(hb) order by 1
+;
 ```
