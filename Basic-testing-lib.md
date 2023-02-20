@@ -44,12 +44,18 @@ EXPLAIN ANALYSE SELECT floor(log(2.0,i::numeric)) as len FROM generate_series(1:
 For "hb encode", prefered `overlay()` function, instead to rotate, but not significative gain.
 ```sql
 CREATE TABLE natcod.tmp_bench1 AS -- use 12, 14 or 16
-  SELECT hb, natcod.hbig_to_vbit(hb) AS bitstring FROM natcod.generate_hb_series(14) t(hb) order by 1
+  SELECT hb, natcod.hbig_to_vbit(hb) AS vbit FROM natcod.generate_hb_series(14) t(hb) order by 1
 ;
 
-EXPLAIN ANALYSE SELECT (  (b'0'::bit(64) || bitstring) << length(bitstring)   )::bit(64)::bigint  FROM natcod.tmp_bench1
+EXPLAIN ANALYSE SELECT (  (b'0'::bit(64) || vbit) << length(vbit)   )::bit(64)::bigint  FROM natcod.tmp_bench1
 ; -- Execution Time: 5.402 ms;   Execution Time: 36.074 ms
-EXPLAIN ANALYSE SELECT overlay( 0::bigint::bit(64) PLACING ('b1' || bitstring) FROM 64-length(bitstring) )::bigint FROM natcod.tmp_bench1
+EXPLAIN ANALYSE SELECT overlay( 0::bigint::bit(64) PLACING ('b1' || vbit) FROM 64-length(vbit) )::bigint FROM natcod.tmp_bench1
 ; -- Execution Time: 2.424 ms;   Execution Time: 29.182 ms
+
+-- Visual tests:
+select *, natcod.vbit_to_baseh(vbit) as base4h, natcod.vbit_to_baseh(vbit,16) as base16h
+from natcod.tmp_bench1 order by vbit
+;
+
 DROP  TABLE natcod.tmp_bench1;
 ```
