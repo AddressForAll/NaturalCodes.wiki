@@ -5,8 +5,9 @@ DROP SCHEMA natcod CASCADE;
 CREATE SCHEMA natcod;
 
 CREATE FUNCTION natcod.generatep_hb_series(bit_len int) RETURNS setof bigint as $f$
-  SELECT i::bigint | (2^bit_len)::bigint as x
-  FROM generate_series(0,(2^bit_len)::bigint-1) s(i);
+  SELECT i::bigint | maxval as x
+  FROM (SELECT (2^bit_len)::bigint) t(maxval),
+       LATERAL generate_series(0,maxval-1) s(i)
 $f$ LANGUAGE SQL IMMUTABLE;
 COMMENT ON FUNCTION natcod.generatep_hb_series
   IS 'Obtain a sequency of hidden-bit Natural Codes P set (fixed length), from zero to 2^bit_len-1.'
@@ -41,6 +42,7 @@ $f$ LANGUAGE SQL IMMUTABLE;
 ```
 
 ## Some Tests
+See also the  [old tests](https://github.com/ppKrauss/SizedBigInt/wiki/SQL-tests).
 
 ```sql
 -- Lists Natural Codes by bitstring-order and numeric-order:
