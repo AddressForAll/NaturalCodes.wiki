@@ -43,8 +43,9 @@ EXPLAIN ANALYSE SELECT floor(log(2.0,i::numeric)) as len FROM generate_series(1:
 
 For "hb encode", prefered `overlay()` function, instead to rotate, but not significative gain.
 ```sql
-CREATE TABLE natcod.tmp_bench1 AS -- use 12, 14 or 16
-  SELECT hb, natcod.hbig_to_vbit(hb) AS vbit FROM natcod.generate_hb_series(14) t(hb) order by 1
+CREATE TABLE natcod.tmp_bench1 AS 
+  SELECT row_number() as ord, hb, natcod.hbig_to_vbit(hb) AS vbit
+  FROM natcod.generate_hb_series(14) t(hb) order by 2-- use series of 12, 14 or 16
 ;
 
 EXPLAIN ANALYSE SELECT (  (b'0'::bit(64) || vbit) << length(vbit)   )::bit(64)::bigint  FROM natcod.tmp_bench1
@@ -56,6 +57,9 @@ EXPLAIN ANALYSE SELECT overlay( 0::bigint::bit(64) PLACING ('b1' || vbit) FROM 6
 select *, natcod.vbit_to_baseh(vbit) as base4h, natcod.vbit_to_baseh(vbit,16) as base16h
 from natcod.tmp_bench1 order by vbit
 ;
+
+-- testing translated order for base4h.
+select * from (select *, lag(ord) OVER (order by translate(base4h,'GH23','-234')) as lg from (select *, natcod.vbit_to_baseh(vbit) as base4h, natcod.vbit_to_baseh(vbit,16) as base16h from natcod.tmp_bench1) t order by base4h, translate(base4h,'GH23','-234')  ) tt WHERE 1!=(ord - lg);
 
 DROP  TABLE natcod.tmp_bench1;
 ```
