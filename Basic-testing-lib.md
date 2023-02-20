@@ -58,8 +58,13 @@ select *, natcod.vbit_to_baseh(vbit) as base4h, natcod.vbit_to_baseh(vbit,16) as
 from natcod.tmp_bench1 order by vbit
 ;
 
--- testing translated order for base4h.
-select * from (select *, lag(ord) OVER (order by translate(base4h,'GH23','-234')) as lg from (select *, natcod.vbit_to_baseh(vbit) as base4h, natcod.vbit_to_baseh(vbit,16) as base16h from natcod.tmp_bench1) t order by base4h, translate(base4h,'GH23','-234')  ) tt WHERE 1!=(ord - lg);
+-- Testing translated order for base4h... Pending vbit_order(base_h) function and translation for base16h.
+select * from (
+  select *, lag(ord) OVER (order by translate(base4h,'GH23','-234')) as lg from (
+     select *, natcod.vbit_to_baseh(vbit) as base4h, natcod.vbit_to_baseh(vbit,16) as base16h 
+     from natcod.tmp_bench1
+  ) t order by base4h, translate(base4h,'GH23','-234')
+) tt WHERE 1!=(ord - lg);
 
 DROP  TABLE natcod.tmp_bench1;
 ```
