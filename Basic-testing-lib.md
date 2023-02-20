@@ -2,7 +2,7 @@
 
 ```sql
 DROP SCHEMA natcod CASCADE;
-CREATE SCHEMA natcod;
+CREATE SCHEMA natcod; -- Natural Codes, by https://osm.codes/_foundations/art1.pdf
 
 -- -- CONVERT:
 
