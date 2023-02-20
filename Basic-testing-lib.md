@@ -89,3 +89,15 @@ EXPLAIN ANALYSE SELECT 64-position(B'1' in i::bit(64))  as len FROM generate_ser
 EXPLAIN ANALYSE SELECT floor(log(2.0,i::numeric)) as len FROM generate_series(1::bigint,100000::bigint,10) s(i)
 ; -- Execution Time: 187.747 ms
 ```
+
+Prefered `overlay()` function, instead to rotate, but not significative gain.
+```sql
+CREATE TABLE natcod.tmp_bench1 AS
+  SELECT hb, natcod.hb_to_varbit(hb) AS bitstring FROM natcod.generate_hb_series(12) t(hb) order by 1
+;
+
+EXPLAIN ANALYSE SELECT (  (b'0'::bit(64) || bitstring) << length(bitstring)   )::bit(64)::bigint  FROM natcod.tmp_bench1
+; -- Execution Time: 5.402 ms
+EXPLAIN ANALYSE SELECT overlay( 0::bigint::bit(64) PLACING ('b1' || bitstring) FROM 64-length(bitstring) )::bigint FROM natcod.tmp_bench1
+; -- Execution Time: 2.424 ms
+```
