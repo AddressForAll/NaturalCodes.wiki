@@ -90,7 +90,7 @@ EXPLAIN ANALYSE SELECT floor(log(2.0,i::numeric)) as len FROM generate_series(1:
 ; -- Execution Time: 187.747 ms
 ```
 
-Prefered `overlay()` function, instead to rotate, but not significative gain.
+For "hb encode", prefered `overlay()` function, instead to rotate, but not significative gain.
 ```sql
 CREATE TABLE natcod.tmp_bench1 AS
   SELECT hb, natcod.hb_to_varbit(hb) AS bitstring FROM natcod.generate_hb_series(12) t(hb) order by 1
